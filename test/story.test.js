@@ -13,5 +13,6 @@ test('each chapter unlocks at its target and counts down to the next', () => {
     assert.equal(before.next,target)
   }
   assert.equal(finale,10000)
-  assert.deepEqual(storyAt(10001),storyAt(10000))
+  assert.equal(storyAt(10001).next,12500)
+  assert.equal(chapters.at(-1)[0],10e9)
 })

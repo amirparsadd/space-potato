@@ -1,3 +1,4 @@
+import { setupWorld } from './world.js'
 import { sharpness } from './upgrades.js'
 import { setupWorkshop } from './workshop.js'
 import { finale } from './story.js'
@@ -89,15 +90,16 @@ async function start() {
     updateStory(count,grater.progress,workshop.value)
     if (count < finale && count+workshop.value >= finale) prepareBroadcast()
   }
-  const grater = makeGrater(potato, () => {
-    const amount = workshop.value
+  function credit(amount) {
     const count = recordPotato(amount)
-    refreshScore()
+    if (grating) refreshScore()
     if (count >= finale && count-amount < finale) {
       pointers.clear()
       celebrate(false,count)
     }
-  })
+  }
+  const world = setupWorld(read,credit,potato.material.uniforms.tint.value)
+  const grater = makeGrater(potato, () => world.collect(workshop.value))
   scene.add(grater.rig)
   const mode = get('grate')
   const orbitIcon = mode.innerHTML
@@ -113,7 +115,7 @@ async function start() {
     resize()
   })
   window.addEventListener('storage',e => {
-    if (!e.key?.startsWith('spudnik.')) return
+    if (!e.key?.startsWith('spudnik.') || e.key==='spudnik.orbit') return
     if (e.key !== 'spudnik.grated') workshop.restore()
     if (grating) refreshScore()
   })
@@ -190,14 +192,16 @@ async function start() {
   }
   function autoCut(distance) {
     cutSound(distance)
-    return milestone.open
+    return milestone.open || world.open
   }
   const gap = () => {
     const [a,b] = pointers.values()
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
   }
+  let swipe
   canvas.onpointerdown = event => {
     if (event.button !== 0 || (grating && pointers.size)) return
+    swipe = !grating && !pointers.size ? event : null
     canvas.setPointerCapture(event.pointerId)
     pointers.set(event.pointerId,event)
   }
@@ -213,6 +217,11 @@ async function start() {
       turn((event.clientX-old.clientX)*speed,(event.clientY-old.clientY)*speed)
     }
   }
+  canvas.onpointerup = e => {
+    if (swipe && !grating && Math.abs(e.clientX-swipe.clientX)>canvas.clientWidth*.38 &&
+      Math.abs(e.clientY-swipe.clientY)<70 && e.timeStamp-swipe.timeStamp<600) world.explore()
+    swipe=null
+  }
   canvas.onlostpointercapture = e => {
     if (pointers.delete(e.pointerId) && grating) grater.release()
   }
@@ -222,7 +231,7 @@ async function start() {
     magnify(Math.exp(-e.deltaY*(e.deltaMode ? .035 : e.ctrlKey ? .009 : .0013)))
   }, {passive:false})
   window.addEventListener('keydown', e => {
-    if (milestone.open || log.open || workshop.open || e.metaKey || e.ctrlKey || e.altKey) return
+    if (world.open || milestone.open || log.open || workshop.open || e.metaKey || e.ctrlKey || e.altKey) return
     if (grating) {
       switch (e.key) {
         case 'Escape': switchMode(); break
@@ -251,11 +260,13 @@ async function start() {
   const axis = new THREE.Vector3(1,0,0)
   const step = new THREE.Quaternion()
   function frame(now) {
-    const dt = Math.min(.08,(now-last)/1000)
+    const elapsed = Math.min(1,(now-last)/1000)
+    const dt = Math.min(.08,elapsed)
     last = now
     idle -= dt
+    if (!document.hidden && !milestone.open) world.advance(elapsed)
     if (grating && !document.hidden && !milestone.open && !log.open && !workshop.open) {
-      if (!pointers.size) workshop.advance(dt,grater,autoCut)
+      workshop.advance(dt,grater,autoCut,world.open || pointers.size>0,elapsed)
       grater.update(dt,reduceMotion.matches)
     }
     if (!grating && auto && !pointers.size && idle < 0) target.multiply(step.setFromAxisAngle(axis,dt*.102))

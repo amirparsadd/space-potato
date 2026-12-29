@@ -17,7 +17,7 @@ export async function makePotato() {
     texture.anisotropy = 4
   }
   return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
-    uniforms: { cut: { value: -2 }, up: { value: new THREE.Vector3(0,0,1) }, skin: { value: skin }, relief: { value: relief } },
+    uniforms: { tint: {value:new THREE.Vector3(1,1,1)}, cut: { value: -2 }, up: { value: new THREE.Vector3(0,0,1) }, skin: { value: skin }, relief: { value: relief } },
     vertexShader: `
       varying vec2 tex;
       varying float sliced;
@@ -40,6 +40,7 @@ export async function makePotato() {
       uniform vec3 up;
       uniform float cut;
       varying vec3 eye;
+      uniform vec3 tint;
       uniform sampler2D skin;
       uniform sampler2D relief;
       void main() {
@@ -47,7 +48,7 @@ export async function makePotato() {
         vec3 N = normalize(orientation * (texture2D(relief,tex).rgb * 2. - 1.));
         vec3 broad = normalize(orientation * (textureLod(relief,tex,5.5).rgb * 2. - 1.));
         vec3 V = normalize(eye);
-        vec3 albedo = pow(texture2D(skin,tex).rgb,vec3(2.2));
+        vec3 albedo = tint * pow(texture2D(skin,tex).rgb,vec3(2.2));
         float exposed = smoothstep(-.047,-.018,sliced);
         albedo = mix(albedo,vec3(.92,.72,.36),exposed);
 

@@ -32,3 +32,13 @@ Open http://localhost:5173 in two separate browser profiles. Finish a potato in 
 For production, run `npm run counter` on a single Node 24 host with persistent storage behind an HTTPS reverse proxy. The defaults are `HOST=127.0.0.1`, `PORT=8787`, `COUNTER_DB=potatoes.sqlite` and `SITE_ORIGIN=https://amirparsadd.github.io`. Set the database path to a persistent volume outside the public directory. Allow GET and POST to `/count` and rate-limit writes at the proxy. Set the GitHub Actions repository variable `VITE_COUNTER_URL` to the full public HTTPS URL ending in `/count`, then rerun the Pages workflow.
 
 The total is best effort. It starts when connected, with no backfill of earlier personal scores. The game retries a failed POST once using the same event ID. Persistent outages can lose submissions. Origin checks and duplicate detection do not verify gameplay, so treat this as a community counter.
+
+## Beyond the trial
+
+Tap **Explore** or swipe horizontally across the orbit view. Swipe the illustrated scene to change stations. At 10,000, claim the free diner. Tap the fryer, wait for the plate, then tap the alien. Cooks and servers automate these steps. Branches combine their orders into larger batches. Diner cash buys staff, mill upgrades, skins, homes and cars.
+
+Four independent mills produce grated stock. At 100,000, each new grated potato consumes one raw potato. The first Earth plot and hand harvests are free. More land multiplies harvests, and farmers and tractors work continuously. The last chapter opens at 10 billion.
+
+On first load, existing lifetime totals also seed diner stock. Selling stock does not reduce story progress or starch. The world saves to spudnik.orbit in local storage. Automation runs while the game is visible, including when exploring other stations. Use one active tab per save. The optional worldwide counter targets the original grater and does not support large mill batches.
+
+Umami tracks page views, station visits, manual station actions and workshop purchases on the published domain. Session replay is disabled.

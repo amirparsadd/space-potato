@@ -339,3 +339,36 @@ main:not(.grating) #global { display: none }
   .part-icon { display:none }
   .gear button { padding:0 6px }
 }
+
+#map { background:#080e1bbb; padding:0 16px 0 10px; font-size:13px; letter-spacing:.06em; gap:7px }
+#map img { width:32px; height:auto }
+#map.empty { border-color:var(--gold); color:var(--gold) }
+#world {
+  width:min(440px,96vw); max-width:96vw; max-height:94dvh; padding:18px;
+  background:#0b1020; color:inherit; border:1px solid #ffffff38; border-radius:24px;
+  scrollbar-width:thin; overscroll-behavior:contain
+}
+#world::backdrop { background:#020510ba; backdrop-filter:blur(8px) }
+#world .orbitrow,#world nav { display:flex; align-items:center; justify-content:space-between; gap:4px }
+#bank { font:500 clamp(10px,2.95vw,13px) 'IBM Plex Mono',monospace; color:var(--gold) }
+#world .orbitrow button { width:36px; height:36px; font-size:24px; flex:none }
+#world h2 { font-size:26px; margin:10px 0; letter-spacing:-1px }
+#view { overflow:hidden; background:url('/orbit.webp') center/cover; border-radius:16px; touch-action:pan-y; cursor:grab }
+#view svg { display:block; stroke:none; width:100%; height:auto; max-height:24dvh }
+#world nav { margin-top:12px }
+#world nav button { flex:1; font-size:13px; height:36px; background:none; border:none }
+#world nav .here { background:var(--gold); color:#141221 }
+#brief { font-size:14px; line-height:1.4; margin:14px 0; color:#d5ddf1 }
+#choices button { width:100%; border:0; border-top:1px solid #ffffff1f; border-radius:0; justify-content:space-between; padding:0 5px; font-size:14px; gap:4px; text-align:left }
+#choices b { color:var(--gold); white-space:nowrap }
+#choices button:disabled b { color:#98a5be }
+#choices button:disabled { cursor:default; background:none }
+#world small { display:block; text-align:center; font-size:12px; color:#aab8cf; margin:14px 0 2px }
+@media(max-width:480px),(max-height:500px){
+  #map { font-size:11px; padding:0 9px; gap:4px; height:40px }
+  #map img { width:24px }
+  #world { padding:12px }
+  #choices button { font-size:13px; height:42px }
+  #world nav button { font-size:12px }
+}
+@media(max-width:355px){ #map img { display:none } header { gap:5px } }

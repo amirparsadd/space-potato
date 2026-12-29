@@ -22,7 +22,7 @@ function drawLog() {
     entry.append(label,heading,text)
     entries.append(entry)
   }
-  get('replay').hidden = !!chapter.next
+  get('replay').hidden = chapter.start < 10000
 }
 
 export function updateStory(total, fraction, amount) {
@@ -38,7 +38,7 @@ export function updateStory(total, fraction, amount) {
   bar.max = current.next ? current.next-current.start : 1
   get('remaining').textContent = current.next ?
     `${format(current.remaining)} more ${current.remaining === 1 ? 'potato' : 'potatoes'} to Chapter ${current.index+1}` :
-    'Story complete · 10,000 grated'
+    'Story complete · 10 billion grated'
   updateBar(fraction)
 }
 

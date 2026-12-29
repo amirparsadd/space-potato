@@ -93,7 +93,9 @@ export function setupWorkshop(getTotal, onChange) {
     if (!id) return
     total = getTotal()
     levels = loadLevels(total,levels)
-    if (buy(total,levels,id) && id === 'motor' && levels.motor === 1) {
+    if (!buy(total,levels,id)) return
+    window.umami?.track('upgrade',{id,level:levels[id]})
+    if (id === 'motor' && levels.motor === 1) {
       engine.enabled = true
       try { localStorage.setItem('spudnik.motor','on') } catch {}
     }
@@ -115,8 +117,8 @@ export function setupWorkshop(getTotal, onChange) {
     get open() { return panel.open },
     get value() { return output(levels) },
     get strength() { return engine.boost ? 2 : 1 },
-    advance(dt,grater,onCut) {
-      engine.advance(dt,levels,grater,onCut)
+    advance(dt,grater,onCut,manual,elapsed) {
+      engine.advance(dt,levels,grater,onCut,manual,elapsed)
       updateButtons()
     }
   }

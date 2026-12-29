@@ -252,7 +252,7 @@ export function makeGrater(potato,onComplete) {
     rig.add(tool)
     while (spuds.length < lanes) {
       const material = potato.material.clone()
-      for (const key of ['skin','relief']) material.uniforms[key] = potato.material.uniforms[key]
+      for (const key of ['skin','relief','tint']) material.uniforms[key] = potato.material.uniforms[key]
       const spud = new T.Mesh(geometry,material)
       spuds.push(spud)
       shadows.push(shadow.clone())

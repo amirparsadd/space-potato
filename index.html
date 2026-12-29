@@ -9,13 +9,14 @@
   <link rel="preload" href="./orbit.webp" as="image">
   <title>Spudnik — Space Potato</title>
   <link rel="stylesheet" href="./src/style.css">
+  <script defer src="https://nexus.figfit.ir/script.js" data-website-id="6f57e9c6-fa1e-4d3f-9cd2-4bf4a9e50601" data-domains="amirparsadd.github.io"></script>
 </head>
 <body>
   <main>
     <canvas id="space" tabindex="0" aria-label="3D potato. Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. Press Home to reset."></canvas>
     <div id="status" role="status">Loading potato…</div>
     <header>
-      <div class="brand"><img src="./mark.svg" width="50" height="44" alt="">Spudnik</div>
+      <button class="brand" id="map" aria-label="Explore space" aria-haspopup="dialog"><img src="./mark.svg" width="50" height="44" alt="">Explore</button>
       <div class="utilities">
         <button id="grate" aria-pressed="false" disabled>
           <svg viewBox="0 0 24 24"><path d="M7.5 6V4a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v2M6 6h12l2 15H4L6 6Zm3.3 4h.3m4.8 0h.3m-6 3.5H9m2.9 0h.2m2.9 0h.3M8 17h.3m3.6 0h.2m3.6 0h.3"/></svg>
@@ -72,6 +73,7 @@
         </button>
       </div>
     </footer>
+    <dialog id="world" aria-label="Explore space"></dialog>
     <dialog id="workshop" aria-labelledby="shop-title">
       <div class="log-top">
         <h2 id="shop-title">Upgrades</h2>

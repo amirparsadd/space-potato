@@ -96,12 +96,12 @@ export class Drive {
     this.boost = boostTime[level]
   }
 
-  advance(dt, levels, grater, onCut) {
+  advance(dt, levels, grater, onCut, manual = false, elapsed = dt) {
     const motor = levels.motor
     const boosted = this.boost > 0
-    this.cooldown = Math.max(0,this.cooldown-dt)
-    if (this.cooling > 0) this.cooling = Math.max(0,this.cooling-dt)
-    if (!boosted && (!this.enabled || !motor || this.cooling)) return
+    this.cooldown = Math.max(0,this.cooldown-elapsed)
+    if (this.cooling > 0) this.cooling = Math.max(0,this.cooling-elapsed)
+    if (!boosted && (manual || !this.enabled || !motor || this.cooling)) return
     const duration = boosted ? Math.min(dt,this.boost) : Math.min(dt,runTime[motor]-this.running)
     if (boosted) {
       this.boost -= duration
@@ -114,6 +114,7 @@ export class Drive {
       }
     }
 
+    if (manual) return
     // Two leg lengths per cycle. Turbo doubles the cadence and bite.
     // Apply sharpness to motor speed so each level pays off even
     // when the motor completes full passes.

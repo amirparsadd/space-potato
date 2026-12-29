@@ -71,3 +71,14 @@ test('each blade level removes one full stroke', () => {
     assert.equal(stroke.progress,1)
   }
 })
+
+test('dragging permits turbo to expire and recharge without moving the rail',()=>{
+  const drive=new Drive()
+  drive.startBoost(1)
+  drive.advance(5,base,null,null,true)
+  assert.equal(drive.cooldown,25)
+  drive.advance(10,base,null,null,true)
+  assert.equal(drive.cooldown,15)
+  drive.advance(15,base,null,null,true)
+  assert.equal(drive.cooldown,0)
+})
