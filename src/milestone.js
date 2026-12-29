@@ -5,7 +5,8 @@ const caption = 'You grated 10,000 potatoes in space. They’re pressing charges
 const family = '"Space Grotesk Variable", sans-serif'
 const headline = 'POTATOES HIRE A LAWYER'
 const photo = new Image()
-const logo = document.querySelector('.brand img')
+const logo = new Image()
+logo.src = './mark.svg'
 let ready
 
 // Use the very same frame for the dialog and the shareable PNG.
