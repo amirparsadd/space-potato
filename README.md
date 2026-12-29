@@ -2,9 +2,9 @@
 
 [Take a potato for a spin](https://amirparsadd.github.io/space-potato/).
 
-Drag to rotate. Scroll or pinch to zoom. Select **Grate potato** and drag down to cut, then lift or slide up to return. You can also drag down the slope toward the foot of the grater. The first potato takes two full passes and is replaced automatically.
+Drag to rotate. Scroll or pinch to zoom. Select **Grate potato** and drag down to cut, then lift or slide up to return. You can also drag down the slope toward the foot of the grater. The first potato takes 12 full passes and is replaced automatically.
 
-Each credited potato earns one starch. Spend it in **Upgrades** without reducing your story total. Sharpen the blades in 10% steps, increase each potato’s value up to 8, or widen the grater to fit three potatoes. The auto-grater runs in bursts while the grater is visible and dialogs are closed. Turbo works even without the motor and recharges in 25 seconds.
+Each credited potato earns one starch. Spend it in **Upgrades** without reducing your story total. The first blade upgrade costs 10 starch. Each blade level removes one full pass, down to two at maximum. You can also upgrade the motor, increase each potato’s value up to 8, or widen the grater to fit three potatoes. The auto-grater runs in bursts while the grater is visible and dialogs are closed. Turbo works even without the motor and recharges in 25 seconds.
 
 In grating mode, Down or Left cuts and Up or Right returns. Use + and − to zoom, Home to reset and Escape to leave the grater. Sound is optional.
 

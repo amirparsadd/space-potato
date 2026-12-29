@@ -1,3 +1,4 @@
+export const basePasses = 12
 export const rail = 4.16
 
 export class Stroke {
@@ -19,7 +20,7 @@ export class Stroke {
     const before = this.position
     this.position = Math.min(1,Math.max(0,before+amount))
     const cut = Math.max(0,this.position-before)
-    this.progress = Math.min(1,this.progress+cut*.5*strength)
+    this.progress = Math.min(1,this.progress+cut*strength/basePasses)
     if (this.progress > 1-1e-8) this.progress = 1
     return cut*rail
   }
