@@ -17,7 +17,7 @@ test('down strokes resist motion, stop at the edge and lift without cutting', ()
   assert.equal(s.move(0,10000,100),0)
 })
 
-test('only finishing ten full cutting passes scores, including after a reset', () => {
+test('only finishing two full cutting passes scores, including after a reset', () => {
   let count = 0
   const mesh = new T.Mesh(new T.BufferGeometry(),new T.ShaderMaterial({
     uniforms:{up:{value:new T.Vector3()},cut:{value:-2}}
@@ -29,7 +29,8 @@ test('only finishing ten full cutting passes scores, including after a reset', (
   pass()
   g.fresh()
   g.enter()
-  for (let i=0;i<9;i++) pass()
+  pass()
+  assert.equal(g.progress,.5)
   assert.equal(count,0)
   pass()
   assert.equal(count,1)

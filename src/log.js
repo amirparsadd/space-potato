@@ -5,7 +5,7 @@ const get = id => document.getElementById(id)
 const log = get('log')
 const bar = get('chapter-bar')
 const format = value => value.toLocaleString('en-US')
-let chapter, completed
+let chapter, completed, batch
 
 function drawLog() {
   const entries = get('entries')
@@ -25,7 +25,7 @@ function drawLog() {
   get('replay').hidden = !!chapter.next
 }
 
-export function updateStory(total, fraction) {
+export function updateStory(total, fraction, amount) {
   const current = storyAt(total)
   if (chapter?.index !== current.index) {
     get('chapter-title').textContent = current.title
@@ -34,6 +34,7 @@ export function updateStory(total, fraction) {
     if (log.open) drawLog()
   }
   completed = total-current.start
+  batch = Math.min(amount,current.remaining)
   bar.max = current.next ? current.next-current.start : 1
   get('remaining').textContent = current.next ?
     `${format(current.remaining)} more ${current.remaining === 1 ? 'potato' : 'potatoes'} to Chapter ${current.index+1}` :
@@ -42,7 +43,7 @@ export function updateStory(total, fraction) {
 }
 
 export function updateBar(fraction) {
-  bar.value = chapter.next ? completed+fraction : 1
+  bar.value = chapter.next ? completed+fraction*batch : 1
 }
 
 get('open-log').onclick = () => {

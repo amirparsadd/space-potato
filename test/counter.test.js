@@ -18,4 +18,9 @@ test('the public counter counts distinct completions across clients, including r
   const id = crypto.randomUUID()
   await Promise.all([post(id),post(id),post(crypto.randomUUID())])
   assert.deepEqual(await read(),{count:2})
+  assert.equal((await post(crypto.randomUUID()+',25')).status,400)
+  const batch = crypto.randomUUID()+',24'
+  await post(batch)
+  await post(batch)
+  assert.deepEqual(await read(),{count:26})
 })

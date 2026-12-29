@@ -1,6 +1,8 @@
+import { sharpness } from './upgrades.js'
+import { setupWorkshop } from './workshop.js'
 import { finale } from './story.js'
 import { updateStory, updateBar } from './log.js'
-import { recordPotato, displayCount, refreshGlobal } from './count.js'
+import { read, recordPotato, displayCount, refreshGlobal } from './count.js'
 import { prepareBroadcast, celebrate } from './milestone.js'
 import * as THREE from 'three'
 import { makeGrater } from './grater.js'
@@ -83,15 +85,17 @@ async function start() {
   const log = get('log')
   function refreshScore() {
     const count = displayCount()
-    updateStory(count,grater.progress)
-    if (count === finale-1) prepareBroadcast()
+    workshop.refresh(count)
+    updateStory(count,grater.progress,workshop.value)
+    if (count < finale && count+workshop.value >= finale) prepareBroadcast()
   }
   const grater = makeGrater(potato, () => {
-    const count = recordPotato()
+    const amount = workshop.value
+    const count = recordPotato(amount)
     refreshScore()
-    if (count === finale) {
+    if (count >= finale && count-amount < finale) {
       pointers.clear()
-      celebrate()
+      celebrate(false,count)
     }
   })
   scene.add(grater.rig)
@@ -104,7 +108,16 @@ async function start() {
   potato.quaternion.copy(home)
   let size, zoom = 1, visibleZoom = 1, idle = 0, last = performance.now()
   const pointers = new Map()
-  window.addEventListener('storage',() => { if (grating) refreshScore() })
+  const workshop = setupWorkshop(read, levels => {
+    grater.configure(levels.lanes+1,sharpness(levels))
+    resize()
+  })
+  window.addEventListener('storage',e => {
+    if (!e.key?.startsWith('spudnik.')) return
+    if (e.key !== 'spudnik.grated') workshop.restore()
+    if (grating) refreshScore()
+  })
+  get('workshop').onclose = refreshScore
   function resize() {
     const {clientWidth:w, clientHeight:h} = canvas
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -119,7 +132,6 @@ async function start() {
     potato.position.x = size*.055
     grater.resize(w,h,units,portrait)
   }
-  resize()
   window.addEventListener('resize',resize)
   document.fonts.ready.then(resize)
   function turn(dx,dy) {
@@ -164,8 +176,7 @@ async function start() {
     else get('label').textContent = 'In orbit'
   }
   mode.onclick = switchMode
-  function rub(dx,dy) {
-    const distance = grater.rub(dx,dy)
+  function cutSound(distance) {
     if (distance) updateBar(grater.progress)
     if (!audible) return
     const t = audio.currentTime
@@ -173,6 +184,13 @@ async function start() {
     if (!distance) return rasp.gain.setTargetAtTime(0,t,.006)
     rasp.gain.setTargetAtTime(Math.min(.27,distance*.93),t,.006)
     rasp.gain.setTargetAtTime(0,t+.017,.023)
+  }
+  function rub(dx,dy) {
+    cutSound(grater.rub(dx,dy,workshop.strength))
+  }
+  function autoCut(distance) {
+    cutSound(distance)
+    return milestone.open
   }
   const gap = () => {
     const [a,b] = pointers.values()
@@ -195,14 +213,16 @@ async function start() {
       turn((event.clientX-old.clientX)*speed,(event.clientY-old.clientY)*speed)
     }
   }
-  canvas.onlostpointercapture = e => pointers.delete(e.pointerId)
+  canvas.onlostpointercapture = e => {
+    if (pointers.delete(e.pointerId) && grating) grater.release()
+  }
   canvas.addEventListener('wheel', e => {
     e.preventDefault()
     if (grating) return
     magnify(Math.exp(-e.deltaY*(e.deltaMode ? .035 : e.ctrlKey ? .009 : .0013)))
   }, {passive:false})
   window.addEventListener('keydown', e => {
-    if (milestone.open || log.open || e.metaKey || e.ctrlKey || e.altKey) return
+    if (milestone.open || log.open || workshop.open || e.metaKey || e.ctrlKey || e.altKey) return
     if (grating) {
       switch (e.key) {
         case 'Escape': switchMode(); break
@@ -234,7 +254,10 @@ async function start() {
     const dt = Math.min(.08,(now-last)/1000)
     last = now
     idle -= dt
-    if (grating && !milestone.open && !log.open) grater.update(dt,reduceMotion.matches)
+    if (grating && !document.hidden && !milestone.open && !log.open && !workshop.open) {
+      if (!pointers.size) workshop.advance(dt,grater,autoCut)
+      grater.update(dt,reduceMotion.matches)
+    }
     if (!grating && auto && !pointers.size && idle < 0) target.multiply(step.setFromAxisAngle(axis,dt*.102))
     const rate = reduceMotion.matches ? 1 : 1 - Math.exp(-dt*15)
     visibleZoom += (zoom-visibleZoom)*rate

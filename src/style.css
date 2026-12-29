@@ -150,8 +150,7 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
 #grate:hover { background: #ffda92 }
 #grate:disabled { opacity: .6; cursor: wait }
 #grate[aria-pressed=true] { min-width: 133px }
-#fresh, .rub-guide, .grating .controls, .grating .guide { display: none }
-.grating #fresh { display: flex; padding: 0 21px; height: 54px }
+.gear, .rub-guide, .grating .controls, .grating .guide { display: none }
 .grating .rub-guide { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #e5e5ea; font-weight: 400 }
 .rub-guide svg { width: 18px; height: 18px }
 @media(max-width:700px) {
@@ -160,7 +159,6 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
   #grate .long { display:none }
   #grate[aria-pressed=true] { min-width: 0 }
   .rub-guide { justify-content: center }
-  .grating #fresh { height: 50px }
 }
 @media (max-width:395px) {
   :root { --pad: 16px }
@@ -182,7 +180,6 @@ footer { z-index: 2 }
   .grating .rub-guide { font-size: 11px }
   header { gap: 6px }
   .utilities { gap: 6px }
-  .grating #fresh { height: 46px }
 }
 
 #global { color: #fffaf3; letter-spacing: .09em }
@@ -238,11 +235,11 @@ main:not(.grating) #global { display: none }
 #open-log { background: none; backdrop-filter: none; border: none; height: 42px; gap: 7px; flex-shrink: 0 }
 #open-log svg { width: 17px }
 #open-log:hover { color: var(--gold) }
-#log { padding: 0 26px 26px; border-radius: 22px; background: #0b101ef7; border: 1px solid #ffffff36; width: min(480px,94vw); max-height: 78dvh; color: inherit; overscroll-behavior: contain }
-#log::backdrop { background: #02040bbf; backdrop-filter: blur(6px) }
+#log, #workshop { padding: 0 26px 26px; border-radius: 22px; background: #0b101ef7; border: 1px solid #ffffff36; width: min(480px,94vw); max-height: 78dvh; color: inherit; overscroll-behavior: contain }
+#log::backdrop, #workshop::backdrop { background: #02040bbf; backdrop-filter: blur(6px) }
 .log-top { position: sticky; top: 0; padding: 16px 0; display: flex; align-items: center; justify-content: space-between; background: #0b101e }
-#log h2 { font-size: 32px }
-#close-log { width: 42px; height: 42px }
+#log h2, #shop-title { margin: 0; font-size: 32px; font-weight: 600; letter-spacing: -.045em }
+#close-log, #close-shop { width: 42px; height: 42px }
 #entries { list-style: none; padding: 0; margin: 0 }
 #entries li { border-top: 1px solid #ffffff30; padding: 19px 0 }
 #entries small { font: 500 11px 'IBM Plex Mono',monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--gold) }
@@ -256,19 +253,89 @@ main:not(.grating) #global { display: none }
   .grating .story { margin-top: 6px }
   .story p { font-size: 14px; margin: 6px 0 10px }
   .story-row, #open-log, .grating .rub-guide { font-size: 13px }
-  .grating #fresh { height: 42px }
 }
 @media (max-height: 740px) and (orientation:portrait) {
   .grating footer { gap: 6px }
-  .grating #fresh { position: absolute; right: 0; top: 0; padding: 0; width: 36px; height: 36px; font-size: 0; gap: 0 }
-  .story h2 { margin-right: 36px; font-size: 23px }
+  .story h2 { font-size: 23px }
   .story p { font-size: 13px; margin: 4px 0 8px }
+  .grating::after { background:linear-gradient(0deg,#020309 0%,#020309bd 29%, transparent 46%) }
 }
 @media (max-height: 540px) and (orientation:landscape) {
   .grating .story { margin-top: 4px; width: min(350px,35vw) }
   .story h2 { font-size: 21px }
   .story p, .story-row, #open-log { font-size: 12px }
   .story p { margin: 4px 0 6px }
+  .story-row { font-size:11px }
   #open-log { height: 32px }
   .grating::after { background: linear-gradient(0deg,#020309ef, transparent 56%) }
+}
+
+.grating .gear { display:flex; align-items:center; gap:9px }
+.gear button { height:48px; padding:0 16px; background:#090e1ccd; gap:7px; font-variant-numeric:tabular-nums }
+.gear button:hover { border-color:var(--gold) }
+.gear #fresh { width:48px; padding:0 }
+#motor { min-width:94px }
+#motor[aria-pressed=true] { color:#80f1cc; border-color:#80f1cc88 }
+#motor.cooling { color:#9bccff; border-color:#9bccff80 }
+#turbo { color:var(--gold); min-width:102px }
+#turbo:disabled { color:#aab1c6; cursor:default }
+#turbo.active { color:#141212; background:#ffd88c; box-shadow:0 0 26px #ff951e77 }
+#turbo svg, #shop svg { width:17px; stroke-width:2 }
+#shop { color:var(--gold); font-weight:650; border-color:#ffc66a80 }
+#funds { padding:3px 7px; border-radius:12px; background:#ffc66a24; font:500 12px 'IBM Plex Mono',monospace }
+#shop.ready { background:var(--gold); color:#231404 }
+#shop.ready #funds { background:#27140020 }
+.grating.boosting::after { box-shadow:inset 0 0 90px #ff9a1730 }
+#workshop { width:min(490px,94vw); max-height:90dvh; padding-bottom:12px }
+#workshop[open] { animation:on-air .19s ease-out }
+#workshop .log-top { z-index:1 }
+.ledger { display:flex; align-items:center; justify-content:space-between; color:var(--gold); font-size:17px; gap:8px }
+#yield { font:500 12px 'IBM Plex Mono',monospace; color:#f1f3fc; text-transform:uppercase; letter-spacing:.06em }
+#workshop>p, .part p { color:#bec5d8; font-size:14px; margin:6px 0 17px; font-weight:400; line-height:1.35 }
+#parts { padding:0; margin:0 }
+#parts li { display:flex; gap:14px; padding:16px 0; border-top:1px solid #ffffff20; align-items:center }
+.part-icon { background:#ffc66a10; border:1px solid #ffc66a30; border-radius:14px; width:46px; height:46px; display:grid; place-items:center; color:var(--gold); flex-shrink:0 }
+.part-icon svg { width:25px; height:25px }
+.part { flex:1 }
+.part h3 { font-weight:600; font-size:18px; letter-spacing:-.03em; margin:0 }
+.part p { margin:0 }
+.levels { display:flex; gap:3px; margin:6px 0 }
+.levels i { height:4px; background:#ffffff33; width:13px; border-radius:3px }
+.levels i.earned { background:var(--gold) }
+.part+button { min-width:78px; height:40px; font-weight:700; color:#201405; background:var(--gold); border:0 }
+.part+button:not(:disabled):hover { background:#ffe5af }
+.part+button:not(.max)::before { content:'◆'; font-size:11px }
+.part+button:disabled { cursor:default; color:#bbc3d7; background:#ffffff0b; border:1px solid #ffffff20 }
+.part+button.max { border-color:#78e6bf44; color:#78e6bf }
+@media (max-width:1000px) and (orientation:landscape) {
+  .grating .gear { display:grid; grid-template-columns:auto auto; justify-items:end; gap:7px }
+  .gear button { height:40px; font-size:13px; padding:0 12px }
+  .gear #fresh { width:40px }
+  #shop { grid-column:2 }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  .grating .gear { width:100%; justify-content:center; gap:6px }
+  .gear button { padding:0 11px; height:42px; font-size:13px; gap:5px }
+  .gear #fresh { width:42px }
+  #motor, #turbo { min-width:0 }
+  .gear:has(#motor:not([hidden])) #shop svg { display:none }
+  #funds { font-size:11px; padding:3px 5px }
+  #workshop { padding:0 17px 6px }
+  #parts li { gap:10px; padding:13px 0 }
+  .part-icon { width:36px; height:36px; border-radius:11px }
+  .part-icon svg { width:21px }
+  .part+button { min-width:64px; font-size:13px; gap:5px }
+  .part h3 { font-size:16px }
+  .part p { font-size:13px }
+  .levels i { width:10px }
+}
+@media (max-width:405px) and (orientation:portrait) {
+  .gear button { font-size:12px; padding:0 8px; gap:4px }
+  #turbo svg { display:none }
+  .gear:has(#motor:not([hidden])):has(#turbo:not([hidden])) #fresh { position:absolute; right:0; top:0; width:34px; height:34px }
+  .grating .story h2 { margin-right:34px }
+}
+@media (max-width:355px) {
+  .part-icon { display:none }
+  .gear button { padding:0 6px }
 }

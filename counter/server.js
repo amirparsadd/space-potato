@@ -7,8 +7,11 @@ export function createCounter(file, origin) {
   const db = new DatabaseSync(file)
   // Append-only. Duplicate delivery of the same completion never adds a row.
   db.exec('CREATE TABLE IF NOT EXISTS completions (id INTEGER PRIMARY KEY, event TEXT UNIQUE NOT NULL)')
-  const add = db.prepare('INSERT INTO completions(event) VALUES (?) ON CONFLICT(event) DO NOTHING')
-  const total = db.prepare('SELECT coalesce(max(id),0) AS count FROM completions')
+  if (!db.prepare('PRAGMA table_info(completions)').all().some(col => col.name === 'amount')) {
+    db.exec('ALTER TABLE completions ADD COLUMN amount INTEGER NOT NULL DEFAULT 1')
+  }
+  const add = db.prepare('INSERT INTO completions(event,amount) VALUES (?,?) ON CONFLICT(event) DO NOTHING')
+  const total = db.prepare('SELECT coalesce(sum(amount),0) AS count FROM completions')
   const server = createServer(async (req,res) => {
     res.setHeader('Access-Control-Allow-Origin',origin)
     res.setHeader('Cache-Control','no-store')
@@ -18,13 +21,14 @@ export function createCounter(file, origin) {
     try {
       if (req.method === 'POST') {
         if (req.headers.origin !== origin) return fail(403)
-        let id = ''
+        let body = ''
         for await (const chunk of req) {
-          if (id.length + chunk.length > 36) return fail(413)
-          id += chunk
+          if (body.length + chunk.length > 39) return fail(413)
+          body += chunk
         }
-        if (!eventId.test(id)) return fail(400)
-        add.run(id)
+        const [id,amount = '1',extra] = body.split(',')
+        if (!eventId.test(id) || extra !== undefined || !/^(?:[1-9]|1[0-9]|2[0-4])$/.test(amount)) return fail(400)
+        add.run(id,Number(amount))
       }
       res.writeHead(200,{'Content-Type':'application/json'})
       res.end(JSON.stringify(total.get()))

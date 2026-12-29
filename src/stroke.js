@@ -1,26 +1,26 @@
-const limit = 2.08
-const travelPerPotato = 40
+export const rail = 4.16
 
-// Slide on one rail. A vertical swipe and a drag along the sloped
-// grater both work, even on the much steeper phone layout.
 export class Stroke {
   constructor(atFoot = false) {
-    this.x = atFoot ? -limit : limit
+    this.position = atFoot ? 1 : 0
   }
 
   progress = 0
+  get x() { return (.5-this.position)*rail }
 
-  move(dx, dy, pixels) {
-    const travel = Math.abs(dy) >= Math.abs(dx) ? dy : -dx
-    if (travel < 0 || dy < 0) {
-      this.x = Math.min(limit, this.x + Math.max(-travel, -dy) / pixels)
-      return 0
-    }
+  // Positive travel runs from the handle to the foot. Down and left
+  // both cut. Up is always a free return, even on a diagonal swipe.
+  move(dx,dy,pixels,strength = 1) {
+    const travel = dy < 0 ? Math.min(dy,-dx) : Math.abs(dy) >= Math.abs(dx) ? dy : -dx
+    return this.slide(travel/pixels/rail * (travel > 0 ? .9 : 1),strength)
+  }
 
-    // The cutting edge resists pressure. The return slides freely.
-    const distance = Math.min(this.x + limit, travel * .70 / pixels)
-    this.x -= distance
-    this.progress = Math.min(1, this.progress + distance / travelPerPotato)
-    return distance
+  slide(amount,strength = 1) {
+    const before = this.position
+    this.position = Math.min(1,Math.max(0,before+amount))
+    const cut = Math.max(0,this.position-before)
+    this.progress = Math.min(1,this.progress+cut*.5*strength)
+    if (this.progress > 1-1e-8) this.progress = 1
+    return cut*rail
   }
 }

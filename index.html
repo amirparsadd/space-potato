@@ -53,9 +53,17 @@
             </button>
           </div>
         </section>
-        <div class="rub-guide"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>Drag down to grate · Slide up to return</div>
+        <div class="rub-guide"><svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg>Swipe down to grate · Lift to return</div>
       </div>
-      <button id="fresh"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4v6h6"/></svg>Fresh potato</button>
+      <div class="gear">
+        <button id="fresh" aria-label="Fresh potato" title="Fresh potato"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4v6h6"/></svg></button>
+        <button id="motor" hidden aria-pressed="false"></button>
+        <button id="turbo" hidden title="Turbo boost"><svg viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg><span>Turbo</span></button>
+        <button id="shop" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M4 13l8-8 8 8M4 20l8-8 8 8"/></svg>
+          Upgrades <span id="funds">0</span>
+        </button>
+      </div>
       <div class="controls">
         <button id="spin" role="switch" aria-checked="true">Auto-rotate<span></span></button>
         <div class="divider"></div>
@@ -64,6 +72,15 @@
         </button>
       </div>
     </footer>
+    <dialog id="workshop" aria-labelledby="shop-title">
+      <div class="log-top">
+        <h2 id="shop-title">Upgrades</h2>
+        <button id="close-shop" aria-label="Close upgrades" autofocus><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="ledger" aria-live="polite"><strong id="wallet"></strong><span id="yield"></span></div>
+      <p>Every potato earns 1 starch. Spending keeps your story progress.</p>
+      <ul id="parts"></ul>
+    </dialog>
     <dialog id="log" aria-labelledby="log-title">
       <div class="log-top">
         <h2 id="log-title">Story log</h2>

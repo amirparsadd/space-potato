@@ -82,8 +82,8 @@ export function prepareBroadcast() {
   return ready
 }
 
-export function celebrate(replay = false) {
-  document.querySelector('#again span').textContent = replay ? 'Keep grating' : 'Make it 10,001'
+export function celebrate(replay = false, total = 10000) {
+  document.querySelector('#again span').textContent = replay || total > 10000 ? 'Keep grating' : 'Make it 10,001'
   dialog.showModal()
   prepareBroadcast()
 }

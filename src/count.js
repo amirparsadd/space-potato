@@ -3,7 +3,7 @@ const endpoint = import.meta.env.VITE_COUNTER_URL
 const global = document.querySelector('#global')
 let total = 0
 
-function read() {
+export function read() {
   try {
     const saved = Number(localStorage.getItem(key))
     if (Number.isSafeInteger(saved) && saved >= 0) total = Math.max(total,saved)
@@ -11,10 +11,10 @@ function read() {
   return total
 }
 
-export function recordPotato() {
-  total = read() + 1
+export function recordPotato(amount) {
+  total = read() + amount
   try { localStorage.setItem(key,String(total)) } catch { /* Keep this session's total. */ }
-  if (endpoint && crypto.randomUUID) sync(crypto.randomUUID())
+  if (endpoint && crypto.randomUUID) sync(crypto.randomUUID()+","+amount)
   return total
 }
 
