@@ -44,3 +44,7 @@ At 100 million, mills and hand grating start consuming raw potatoes. Drag across
 On first load, existing lifetime totals also seed diner stock. Selling stock does not reduce story progress or starch. The world saves to spudnik.orbit in local storage. Automation runs while the game is visible, including when exploring other stations. Use one active tab per save. The optional worldwide counter targets the original grater and does not support large mill batches.
 
 Umami tracks page views, station visits, manual station actions and workshop purchases on the published domain. Session replay is disabled.
+
+## Potato loading
+
+The game starts with the compact mesh and textures. Touch devices fetch the full model when zooming in. Desktop browsers normally load it after the first frame. Cache Storage retains validated model files and decoded image downloads when available. After changing baked assets, bump the revision in `src/potato-assets.js` so existing players fetch the new files.

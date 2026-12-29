@@ -89,3 +89,10 @@ normals[:,-1] = [1,0,0]
 for name,data in [('skin',colors),('relief',127.5*normals+127.5)]:
     image = Image.fromarray(np.uint8(np.clip(data[:-1,:-1],0,255)))
     image.save(out/(name+'.webp'), quality=88 if name=='skin' else 83, method=5)
+
+# The compact mesh uses the same UV grid as the grater lanes.
+np.round(mesh[::2,::2,:]*18000).astype('<i2').tofile(out/'tuber-lite.bin')
+for name in ('skin','relief'):
+    with Image.open(out/(name+'.webp')) as full:
+        full.resize((768,1152),Image.Resampling.LANCZOS).save(
+            out/(name+'-lite.webp'),quality=85,method=5)

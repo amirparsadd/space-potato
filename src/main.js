@@ -7,7 +7,7 @@ import { read, recordPotato, displayCount, refreshGlobal } from './count.js'
 import { prepareBroadcast, celebrate } from './milestone.js'
 import * as THREE from 'three'
 import { makeGrater } from './grater.js'
-import { makePotato } from './potato.js'
+import { makePotato, upgradeDetail } from './potato.js'
 
 const get = id => document.getElementById(id)
 const canvas = get('space')
@@ -143,6 +143,7 @@ async function start() {
   }
   function magnify(ratio) {
     zoom = THREE.MathUtils.clamp(zoom*ratio,.48,2.4)
+    if (zoom>1.22) upgradeDetail(potato)
     canvas.classList.toggle("closeup",zoom>1.22)
   }
   function reset() {
@@ -280,6 +281,9 @@ async function start() {
   }
   get('status').hidden = true
   frame(last)
+  if (!matchMedia('(pointer:coarse)').matches && !navigator.connection?.saveData) {
+    requestAnimationFrame(()=>upgradeDetail(potato))
+  }
 }
 
 start().catch(error => {

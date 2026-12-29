@@ -1,21 +1,28 @@
 import * as THREE from 'three'
 
-export async function makePotato() {
-  const loader = new THREE.TextureLoader()
-  const [mesh, skin, relief] = await Promise.all([
-    fetch('./tuber.bin').then(r => r.arrayBuffer()),
-    loader.loadAsync('./skin.webp'),
-    loader.loadAsync('./relief.webp')
-  ])
-  const geometry = new THREE.PlaneGeometry(1, 1, 256, 384)
-  geometry.setAttribute('position', new THREE.BufferAttribute(
-    Float32Array.from(new Int16Array(mesh), value => value / 18000), 3
+import { loadPotato } from './potato-assets.js'
+
+function geometryFor({positions,width,height}) {
+  const geometry = new THREE.PlaneGeometry(1,1,width,height)
+  geometry.setAttribute('position',new THREE.BufferAttribute(
+    Float32Array.from(positions,value=>value/18000),3
   ))
-  // The two edges of the grid meet along the back of the potato.
-  for (const texture of [skin, relief]) {
-    texture.wrapT = THREE.RepeatWrapping
-    texture.anisotropy = 4
-  }
+  return geometry
+}
+
+function textureFor(image) {
+  const texture = new THREE.Texture(image)
+  texture.wrapT = THREE.RepeatWrapping
+  texture.anisotropy = 4
+  texture.needsUpdate = true
+  return texture
+}
+
+export async function makePotato() {
+  const data = await loadPotato(true).catch(()=>loadPotato(false))
+  const geometry = geometryFor(data)
+  const skin = textureFor(data.skin)
+  const relief = textureFor(data.relief)
   return new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: { tint: {value:new THREE.Vector3(1,1,1)}, cut: { value: -2 }, up: { value: new THREE.Vector3(0,0,1) }, skin: { value: skin }, relief: { value: relief } },
     vertexShader: `
@@ -68,4 +75,24 @@ export async function makePotato() {
         #include <colorspace_fragment>
       }`
   }))
+}
+
+// Lanes keep the lighter geometry and share the textures with the orbit mesh.
+let upgrading = false
+export async function upgradeDetail(potato) {
+  if (upgrading || potato.geometry.parameters.widthSegments===256) return
+  upgrading = true
+  try {
+    const data = await loadPotato(false)
+    potato.geometry = geometryFor(data)
+    for (const key of ['skin','relief']) {
+      const uniform = potato.material.uniforms[key]
+      uniform.value.dispose()
+      uniform.value = textureFor(data[key])
+    }
+  } catch {
+    // The compact model stays playable if a detail download fails.
+  } finally {
+    upgrading = false
+  }
 }
