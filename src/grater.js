@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { Stroke } from './stroke.js'
 
-const { clamp, randFloat: random } = T.MathUtils
+const { randFloat: random } = T.MathUtils
 
 // A brushed steel plate. Each tooth has a dark opening, a rolled cutting
 // lip and a shallow ramp that reflects the long highlights on the metal.
@@ -80,52 +81,87 @@ function buildTool() {
   return tool
 }
 
+// Sweep a flattened, rounded cross-section along a twisting strip. The
+// three meshes share one draw call each, even during a long stroke.
+function ribbon(curl, twist) {
+  const shape = new T.BufferGeometry()
+  const vertices = [], indices = [], colors = []
+  for (let i=0; i<=16; i++) {
+    const u = i/16 - .5
+    const a = u*curl, b = u*twist
+    const radius = 1 - .66*(2*u)**6
+    for (let j=0; j<8; j++) {
+      const t = j*Math.PI/4
+      const w = (.09+.012*Math.sin(22*u))*Math.cos(t)*radius
+      const h = .033*Math.sin(t)*radius
+      const offset = w*Math.sin(b) + h*Math.cos(b)
+      vertices.push(Math.sin(a)*(1/curl-offset), (1-Math.cos(a))/curl+Math.cos(a)*offset, w*Math.cos(b)-h*Math.sin(b))
+      colors.push(1, .95+.05*Math.sin(t), .87+.13*Math.sin(t))
+      if (i===16) continue
+      const k = i*8+j, next = i*8+(j+1)%8
+      indices.push(k,k+8,next, next,k+8,next+8)
+    }
+  }
+  for (let j=1; j<7; j++) indices.push(0,j,j+1, 128,129+j,128+j)
+  shape.setIndex(indices)
+  shape.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  shape.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  shape.computeVertexNormals()
+  return shape
+}
+
 function shavings() {
-  const count = 360
-  const path = new T.CatmullRomCurve3([
-    new T.Vector3(-.5,-.05,0),new T.Vector3(-.18,.06,.02),
-    new T.Vector3(.13,.05,.05),new T.Vector3(.43,-.12,-.05)
-  ])
-  const shape = new T.TubeGeometry(path,9,.09,5)
-  const mesh = new T.InstancedMesh(shape,new T.MeshStandardMaterial({roughness:.78}),count)
-  mesh.frustumCulled = false
-  mesh.count = 0
+  const mesh = new T.Group()
+  const material = new T.MeshStandardMaterial({roughness:.55, vertexColors:true, side:T.DoubleSide})
+  const batches = [[1.1,1.3],[2.5,-1.7],[4.6,2.1]].map(([curl,twist]) => {
+    const strips = new T.InstancedMesh(ribbon(curl,twist),material,128)
+    strips.frustumCulled = false
+    strips.count = 0
+    mesh.add(strips)
+    return strips
+  })
   const pieces = []
   const temp = new T.Object3D()
   const color = new T.Color()
-  function emit(x,y,direction,peel) {
-    if (pieces.length >= count) pieces.shift()
+  const down = new T.Vector3()
+  function emit(x,peel) {
+    const skin = Math.random() < peel
+    const length = random(.24,.68) * (skin ? .75 : 1)
     pieces.push({
-      position: new T.Vector3(x+random(-.32,.32),y+random(-.34,.34),-.1),
-      speed: new T.Vector3(direction*random(.1,.88)+random(-.68,.68),random(-1.6,.24),random(-2.2,-.92)),
-      spin: random(-9,9), scale: random(.1,.39), age: 0,
-      tint: Math.random() < peel ? 0xb97635 : Math.random() < .5 ? 0xffe6a1 : 0xffefc4
+      mesh: batches[Math.floor(Math.random()*3)],
+      position: new T.Vector3(Math.round(x/.434)*.434, Math.round(random(-2,2))*.297,-.12),
+      speed: new T.Vector3(random(-1.85,.35),random(-1.35,.8),random(-2.8,-1.4)),
+      spin: random(-6,6), phase: random(0,6.28), age: 0,
+      scale: new T.Vector3(length,random(.28,.5),random(.32,.54)),
+      tint: skin ? 0xb46a32 : Math.random() < .5 ? 0xffe6a1 : 0xfff1cf
     })
   }
   function update(dt,tilt) {
-    const down = new T.Vector3(0,-5.7,0).applyQuaternion(tilt.clone().invert())
-    mesh.count = 0
+    down.set(0,-2.35,0).applyQuaternion(tilt.clone().invert())
+    for (const batch of batches) batch.count = 0
     for (let i=pieces.length-1;i>=0;i--) {
       const piece = pieces[i]
       piece.age += dt
-      if (piece.age>2.65) { pieces.splice(i,1); continue }
+      if (piece.age>3 || piece.mesh.count>=128) { pieces.splice(i,1); continue }
       piece.speed.addScaledVector(down,dt)
       piece.position.addScaledVector(piece.speed,dt)
       temp.position.copy(piece.position)
-      const t = piece.spin*(piece.age+1)
-      temp.rotation.set(t*.6,t*.7,t)
-      temp.scale.set(piece.scale,.23,.17).multiplyScalar(Math.min(1,(2.65-piece.age)*2))
+      const t = piece.spin*piece.age
+      temp.rotation.set(t*.6+piece.phase,t*.7,t+piece.phase)
+      temp.scale.copy(piece.scale).multiplyScalar(Math.min(1,(3-piece.age)*2))
       temp.updateMatrix()
-      mesh.setMatrixAt(mesh.count,temp.matrix)
-      mesh.setColorAt(mesh.count++,color.setHex(piece.tint))
+      piece.mesh.setMatrixAt(piece.mesh.count,temp.matrix)
+      piece.mesh.setColorAt(piece.mesh.count++,color.setHex(piece.tint))
     }
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    for (const batch of batches) {
+      batch.instanceMatrix.needsUpdate = true
+      if (batch.instanceColor) batch.instanceColor.needsUpdate = true
+    }
   }
   return { mesh, emit, update, clear: () => { pieces.length = 0 } }
 }
 
-export function makeGrater(potato,onFresh) {
+export function makeGrater(potato,onComplete) {
   const rig = new T.Group()
   const tool = buildTool()
   const chips = shavings()
@@ -141,63 +177,65 @@ export function makeGrater(potato,onFresh) {
   }))
   rig.add(tool,spud,chips.mesh,shadow,light,bounce)
   rig.visible = false
-  let progress, x, y, angle, pixels, sequence = 0, drop = 0, remainder = 0
+  let stroke, pixels, sequence = 0, drop = 0, remainder = 0, bite = 0
   function resize(w,h,units,portrait) {
-    angle = portrait ? .84 : .19
-    const scale = Math.min(units*(w/h)/(portrait ? 6.85 : 9.65),portrait ? .41 : h < 560 ? .58 : .704)
+    const angle = portrait ? .87 : .39
+    // Leave the lower left clear for the chapter text on landscape screens.
+    const scale = Math.min(units*(w/h)/(portrait ? 6.85 : 11.1),portrait ? .41 : h < 560 ? .52 : .635)
     pixels = scale*h/units
     rig.scale.setScalar(scale)
     rig.rotation.set(-.84,0,angle,'ZYX')
-    rig.position.set(-.87*scale*Math.cos(angle), (portrait ? .49 : .12) - .87*scale*Math.sin(angle),0)
+    const offset = portrait ? 0 : T.MathUtils.clamp((w/h-.55)*.76,0,1.05)
+    rig.position.set(offset-.87*scale*Math.cos(angle), (portrait ? .49 : .29) - .87*scale*Math.sin(angle),0)
   }
-  function fresh(continuous=false) {
-    if (!continuous) { x = -.45; y = 0 }
-    progress = 0
-    drop = .32
-    spud.rotation.set(sequence*1.73,.11,-.19,'ZYX')
+  function fresh(atFoot = false) {
+    stroke = new Stroke(atFoot)
+    remainder = bite = 0
+    drop = .26
+    spud.rotation.set(sequence++*1.73,.11,-.19,'ZYX')
     const up = new T.Vector3(0,0,1).applyQuaternion(spud.quaternion.clone().invert())
     spud.material.uniforms.up.value.copy(up)
-    onFresh(++sequence)
   }
   function rub(dx,dy) {
-    const along = (dx*Math.cos(angle)-dy*Math.sin(angle))/pixels
-    const cross = (-dx*Math.sin(angle)-dy*Math.cos(angle))/pixels/.67
-    const nx = clamp(x+along,-2.08,2.08)
-    const ny = clamp(y+cross,-.79,.79)
-    const distance = Math.hypot(nx-x,ny-y)
-    if (!distance) return 0
-    const direction = Math.sign(nx-x)
-    remainder += distance*19
+    const distance = stroke.move(dx,dy,pixels)
+    if (!distance) { bite = 0; return 0 }
+    drop = 0
+    bite = 1
+    remainder += distance*6
     while (remainder>=1) {
-      const t = Math.random()
-      chips.emit(x+(nx-x)*t,y+(ny-y)*t,direction,progress<.13 ? .55 : .13)
       remainder--
+      chips.emit(stroke.x + remainder/6,stroke.progress<.13 ? .52 : .08)
     }
-    x = nx
-    y = ny
-    drop = Math.max(0,drop-distance*.2)
-    progress += distance/22
-    if (progress>=1) {
-      for (let i=0;i<15;i++) chips.emit(x,y,direction,.32)
+    if (stroke.progress>=1) {
+      // Keep the new potato at the foot until the hand returns. Repeated
+      // down events from this stroke must not cut the next potato.
       fresh(true)
+      onComplete()
     }
     return distance
   }
   function update(dt,reduced) {
+    const {x,progress} = stroke
     drop = Math.max(0,drop-dt)
-    const elevation = reduced ? 0 : 1.65*(drop/.32)**2
+    bite = Math.max(0,bite-dt*9)
+    // Catch briefly on each row of teeth, then slip over the lip.
+    const tooth = x*2*Math.PI/.434
+    const pressure = reduced ? 0 : bite
+    const contact = x - .046*pressure*Math.sin(tooth)
+    const elevation = reduced ? 0 : 1.15*(drop/.26)**2 + .018*pressure*(1+Math.cos(tooth))
     const scale = .81*(1-.5*progress)
     const cut = -.92+1.79*progress
     spud.scale.setScalar(scale)
-    spud.position.set(x,y,.046-cut*scale+elevation)
+    spud.position.set(contact,0,.046-cut*scale+elevation)
     spud.material.uniforms.cut.value = cut
-    shadow.position.set(x+.09,y-.05,.043)
+    shadow.position.set(contact+.09,-.05,.043)
     shadow.scale.setScalar(scale*(1-progress*.47))
     shadow.rotation.z = spud.rotation.z
     chips.update(dt,rig.quaternion)
   }
-  return {rig,resize,rub,update,fresh,enter() {
+  function enter() {
     chips.clear()
-    fresh()
-  }}
+    if (!stroke) fresh()
+  }
+  return {rig,resize,rub,update,fresh,enter,get progress() { return stroke.progress }}
 }

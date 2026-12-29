@@ -1,3 +1,4 @@
+@import '@fontsource/anton/latin-400.css';
 @import '@fontsource-variable/space-grotesk/index.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
@@ -20,9 +21,9 @@ main {
   background: linear-gradient(0deg, #02030acc, transparent 26%, transparent 85%, #03040a55),
     url('/orbit.webp') center / 100% 100% no-repeat;
 }
-canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; display: block }
-canvas:active { cursor: grabbing }
-canvas:focus-visible { outline: 1px solid #fff6; outline-offset: -3px }
+#space { width: 100%; height: 100%; cursor: grab; touch-action: none; display: block }
+#space:active { cursor: grabbing }
+#space:focus-visible { outline: 1px solid #fff6; outline-offset: -3px }
 header, footer {
   position: absolute;
   left: max(var(--pad), env(safe-area-inset-left));
@@ -174,7 +175,7 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
 .grating .caption { text-shadow: 0 2px 6px #000, 0 0 20px #000 }
 .grating::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(0deg,#020309a8,transparent 23%); z-index: 1;
+  background: linear-gradient(0deg,#020309ef,transparent 37%); z-index: 1;
 }
 footer { z-index: 2 }
 @media (max-height: 540px) and (orientation:landscape) {
@@ -182,4 +183,92 @@ footer { z-index: 2 }
   header { gap: 6px }
   .utilities { gap: 6px }
   .grating #fresh { height: 46px }
+}
+
+#global { color: #fffaf3; letter-spacing: .09em }
+#global::before { content: ' / '; margin-right: 7px; color: #ffffff80 }
+#milestone {
+  width: min(94vw, 760px, calc((100dvh - 118px) * 4 / 3));
+  min-width: min(94vw, 360px);
+  max-width: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: auto;
+}
+#milestone::backdrop { background: #02040bbb; backdrop-filter: blur(5px) }
+#milestone[open] { animation: on-air .25s ease-out }
+@keyframes on-air { from { opacity: 0; transform: scale(.94) } }
+#broadcast { display: block; width: 100%; height: auto; border-radius: 12px; background: #111827 }
+.actions { display: flex; justify-content: center; gap: 12px; padding: 20px 4px 5px }
+.actions button { padding: 0 23px; height: 50px; font-size: 15px; font-weight: 650 }
+.actions svg { width: 18px }
+#evidence { background: #111421 }
+#evidence:hover { background: #252a38 }
+#evidence:disabled { opacity: .5 }
+#again { color: #211403; background: var(--gold); border: none }
+#again:hover { background: #ffda92 }
+@media (max-width: 470px), (max-height: 480px) {
+  .actions { gap: 7px; padding-top: 12px }
+  .actions button { padding: 0 11px; height: 44px; gap: 6px; font-size: 13px }
+  .actions svg { width: 15px }
+  .grating .label { font-size: 10px; gap: 7px; letter-spacing: .08em }
+}
+@media (max-width: 350px) {
+  .actions svg { display: none }
+  .grating .rub-guide { font-size: 13px }
+}
+main:not(.grating) #global { display: none }
+
+.story, .grating h1 { display: none }
+.grating .story { display: block; width: min(440px, 60vw); margin-top: 10px }
+.story h2, #log h2, #log h3 { margin: 0; font-weight: 600; letter-spacing: -.045em }
+.story h2 { font-size: clamp(26px, 3vw, 40px); line-height: 1.12 }
+.story p, #log p { font-size: 15px; color: #e2e4ed; line-height: 1.4; margin: 8px 0 14px; font-weight: 450 }
+.story p { min-height: 2.8em }
+#chapter-bar {
+  display: block; width: 100%; height: 6px; border-radius: 6px; overflow: hidden;
+  appearance: none; border: 0; background: #ffffff40; accent-color: var(--gold);
+}
+#chapter-bar::-webkit-progress-bar { background: transparent }
+#chapter-bar::-webkit-progress-value { background: var(--gold); border-radius: 6px }
+#chapter-bar::-moz-progress-bar { background: var(--gold); border-radius: 6px }
+.story-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px }
+#remaining { color: var(--gold) }
+#open-log { background: none; backdrop-filter: none; border: none; height: 42px; gap: 7px; flex-shrink: 0 }
+#open-log svg { width: 17px }
+#open-log:hover { color: var(--gold) }
+#log { padding: 0 26px 26px; border-radius: 22px; background: #0b101ef7; border: 1px solid #ffffff36; width: min(480px,94vw); max-height: 78dvh; color: inherit; overscroll-behavior: contain }
+#log::backdrop { background: #02040bbf; backdrop-filter: blur(6px) }
+.log-top { position: sticky; top: 0; padding: 16px 0; display: flex; align-items: center; justify-content: space-between; background: #0b101e }
+#log h2 { font-size: 32px }
+#close-log { width: 42px; height: 42px }
+#entries { list-style: none; padding: 0; margin: 0 }
+#entries li { border-top: 1px solid #ffffff30; padding: 19px 0 }
+#entries small { font: 500 11px 'IBM Plex Mono',monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--gold) }
+#entries h3 { font-size: 22px; margin-top: 6px }
+#entries p { margin-bottom: 0 }
+#replay { margin-bottom: 16px; padding: 0 18px; color: var(--gold) }
+@media (max-width: 700px) and (orientation:portrait) {
+  .grating footer { gap: 12px; bottom: max(3vh,env(safe-area-inset-bottom)) }
+  .grating .caption, .grating .story { width: 100% }
+  .grating .label { justify-content: flex-start }
+  .grating .story { margin-top: 6px }
+  .story p { font-size: 14px; margin: 6px 0 10px }
+  .story-row, #open-log, .grating .rub-guide { font-size: 13px }
+  .grating #fresh { height: 42px }
+}
+@media (max-height: 740px) and (orientation:portrait) {
+  .grating footer { gap: 6px }
+  .grating #fresh { position: absolute; right: 0; top: 0; padding: 0; width: 36px; height: 36px; font-size: 0; gap: 0 }
+  .story h2 { margin-right: 36px; font-size: 23px }
+  .story p { font-size: 13px; margin: 4px 0 8px }
+}
+@media (max-height: 540px) and (orientation:landscape) {
+  .grating .story { margin-top: 4px; width: min(350px,35vw) }
+  .story h2 { font-size: 21px }
+  .story p, .story-row, #open-log { font-size: 12px }
+  .story p { margin: 4px 0 6px }
+  #open-log { height: 32px }
+  .grating::after { background: linear-gradient(0deg,#020309ef, transparent 56%) }
 }

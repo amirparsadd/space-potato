@@ -1,3 +1,7 @@
+import { finale } from './story.js'
+import { updateStory, updateBar } from './log.js'
+import { recordPotato, displayCount, refreshGlobal } from './count.js'
+import { prepareBroadcast, celebrate } from './milestone.js'
 import * as THREE from 'three'
 import { makeGrater } from './grater.js'
 import { makePotato } from './potato.js'
@@ -75,8 +79,20 @@ async function start() {
   const scene = new THREE.Scene()
   const potato = await makePotato()
   scene.add(potato)
-  const grater = makeGrater(potato, number => {
-    get('label').textContent = 'Potato ' + String(number).padStart(3,'0')
+  const milestone = get('milestone')
+  const log = get('log')
+  function refreshScore() {
+    const count = displayCount()
+    updateStory(count,grater.progress)
+    if (count === finale-1) prepareBroadcast()
+  }
+  const grater = makeGrater(potato, () => {
+    const count = recordPotato()
+    refreshScore()
+    if (count === finale) {
+      pointers.clear()
+      celebrate()
+    }
   })
   scene.add(grater.rig)
   const mode = get('grate')
@@ -88,6 +104,7 @@ async function start() {
   potato.quaternion.copy(home)
   let size, zoom = 1, visibleZoom = 1, idle = 0, last = performance.now()
   const pointers = new Map()
+  window.addEventListener('storage',() => { if (grating) refreshScore() })
   function resize() {
     const {clientWidth:w, clientHeight:h} = canvas
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -121,7 +138,11 @@ async function start() {
     idle = 1
   }
   get('reset').onclick = reset
-  get('fresh').onclick = () => grater.fresh()
+  function fresh() {
+    grater.fresh()
+    updateBar(0)
+  }
+  get('fresh').onclick = fresh
   mode.disabled = false
   function switchMode() {
     grating = !grating
@@ -131,19 +152,25 @@ async function start() {
     potato.visible = !grating
     canvas.classList.toggle('closeup',!grating && zoom>1.22)
     canvas.setAttribute('aria-label',grating ?
-      'Drag back and forth or use the arrow keys to grate a potato. Press Escape to return.' : orbitHint)
+      'Drag down or press Down to grate. Drag up or press Up to return. Press Escape to leave the grater.' : orbitHint)
     mode.setAttribute('aria-pressed',String(grating))
     mode.innerHTML = grating ?
       '<svg viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></svg><span>Back<span class="long"> to orbit</span></span>' : orbitIcon
-    if (grating) grater.enter()
+    if (grating) {
+      grater.enter()
+      refreshGlobal()
+      refreshScore()
+    }
     else get('label').textContent = 'In orbit'
   }
   mode.onclick = switchMode
   function rub(dx,dy) {
     const distance = grater.rub(dx,dy)
-    if (!audible || !distance) return
+    if (distance) updateBar(grater.progress)
+    if (!audible) return
     const t = audio.currentTime
     rasp.gain.cancelScheduledValues(t)
+    if (!distance) return rasp.gain.setTargetAtTime(0,t,.006)
     rasp.gain.setTargetAtTime(Math.min(.27,distance*.93),t,.006)
     rasp.gain.setTargetAtTime(0,t+.017,.023)
   }
@@ -152,7 +179,7 @@ async function start() {
     return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)
   }
   canvas.onpointerdown = event => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || (grating && pointers.size)) return
     canvas.setPointerCapture(event.pointerId)
     pointers.set(event.pointerId,event)
   }
@@ -175,7 +202,7 @@ async function start() {
     magnify(Math.exp(-e.deltaY*(e.deltaMode ? .035 : e.ctrlKey ? .009 : .0013)))
   }, {passive:false})
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (milestone.open || log.open || e.metaKey || e.ctrlKey || e.altKey) return
     if (grating) {
       switch (e.key) {
         case 'Escape': switchMode(); break
@@ -183,7 +210,7 @@ async function start() {
         case 'ArrowRight': rub(64,0); break
         case 'ArrowUp': rub(0,-64); break
         case 'ArrowDown': rub(0,64); break
-        case 'Home': grater.fresh(); break
+        case 'Home': fresh(); break
         default: return
       }
       e.preventDefault()
@@ -207,7 +234,7 @@ async function start() {
     const dt = Math.min(.08,(now-last)/1000)
     last = now
     idle -= dt
-    if (grating) grater.update(dt,reduceMotion.matches)
+    if (grating && !milestone.open && !log.open) grater.update(dt,reduceMotion.matches)
     if (!grating && auto && !pointers.size && idle < 0) target.multiply(step.setFromAxisAngle(axis,dt*.102))
     const rate = reduceMotion.matches ? 1 : 1 - Math.exp(-dt*15)
     visibleZoom += (zoom-visibleZoom)*rate

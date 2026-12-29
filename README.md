@@ -2,12 +2,31 @@
 
 [Take a potato for a spin](https://amirparsadd.github.io/space-potato/).
 
-Drag to rotate. Scroll or pinch to zoom. Select **Grate potato** and drag back and forth to send the shreds into space. Each potato is replaced automatically.
+Drag to rotate. Scroll or pinch to zoom. Select **Grate potato** and drag down to cut, then slide up to return. You can also drag down the slope toward the foot of the grater. Each potato takes about ten full passes and is replaced automatically.
 
-The arrow keys work in both modes. Use + and − to zoom, Home to reset and Escape to leave the grater. Sound is optional.
+In grating mode, Down or Left cuts and Up or Right returns. Use + and − to zoom, Home to reset and Escape to leave the grater. Sound is optional.
+
+Only fully grated potatoes count. **Fresh potato** and Home discard the current potato without scoring. Your total is saved in this browser when local storage is available. The bar includes the current partial potato and shows progress to the next chapter. The first three chapters unlock at 1, 3 and 10 completed potatoes. Open **Story log** to reread chapters. At 10,000 a news bulletin appears with an option to share or save the image. Replay it from the log at any time after unlocking it.
 
 ## Development
 
 Use Node.js 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a static site in `dist`. Pushes to main publish to GitHub Pages.
 
 The WebGL 2 scene runs in Three.js. The mesh and skin maps are precomputed, so Python is optional. To regenerate them, install NumPy, SciPy and Pillow and run `python3 tools/bake.py` from the project root. The [space background prompt](tools/backdrop.md) is included. Web Audio synthesizes the ambience and grating sounds locally.
+
+## Optional worldwide total
+
+GitHub Pages hosts the game. A separate Node 24 service stores one random event ID per completion in SQLite. No accounts or browser IDs are required. Without a configured endpoint, only the personal total appears.
+
+Run `npm test` to check stroke direction, scoring and counter requests. To try the shared counter locally, run these commands in separate terminals.
+
+```sh
+SITE_ORIGIN=http://localhost:5173 npm run counter
+VITE_COUNTER_URL=http://127.0.0.1:8787/count npm run dev -- --port 5173 --strictPort
+```
+
+Open http://localhost:5173 in two separate browser profiles. Finish a potato in one. The second profile updates when it enters grating mode or within 30 seconds while visible.
+
+For production, run `npm run counter` on a single Node 24 host with persistent storage behind an HTTPS reverse proxy. The defaults are `HOST=127.0.0.1`, `PORT=8787`, `COUNTER_DB=potatoes.sqlite` and `SITE_ORIGIN=https://amirparsadd.github.io`. Set the database path to a persistent volume outside the public directory. Allow GET and POST to `/count` and rate-limit writes at the proxy. Set the GitHub Actions repository variable `VITE_COUNTER_URL` to the full public HTTPS URL ending in `/count`, then rerun the Pages workflow.
+
+The total is best effort. It starts when connected, with no backfill of earlier personal scores. The game retries a failed POST once using the same event ID. Persistent outages can lose submissions. Origin checks and duplicate detection do not verify gameplay, so treat this as a community counter.
