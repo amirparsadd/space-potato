@@ -1,5 +1,5 @@
-import {createWorld,shortage,skins,estate,plots,machines,guests,portions,harvestRate,yieldPerPlot,millRate,produce,fry,serve,tick,purchase} from './economy.js'
-import {scene} from './scenes.js'
+import {createWorld,restaurant,grants,venues,till,plotCost,shortage,skins,estate,plots,machines,guests,portions,harvestRate,yieldPerPlot,millRate,produce,fry,serve,tick,purchase} from './economy.js'
+import {makeStage} from './scenes.js'
 const key = 'spudnik.orbit'
 const names = ['Star diner','Mill docks','Earth farm','Estate','Skins']
 const fmt = n=>n.toLocaleString('en-US')
@@ -11,7 +11,7 @@ export function setupWorld(read,credit,tint) {
   const map = document.getElementById('map')
   const w = createWorld(read())
   try { Object.assign(w,JSON.parse(localStorage.getItem(key))) } catch {}
-  let page=0, elapsed=0, startX, lastArt=''
+  let page=1, elapsed=0, stage,venue=0
   const save = ()=>{
     try {
       const {carry,...state}=w
@@ -21,12 +21,20 @@ export function setupWorld(read,credit,tint) {
   }
   const paint = ()=>tint.fromArray(skins[w.skin][2])
   paint()
-  panel.innerHTML = `<div class="orbitrow"><b id="bank"></b><button aria-label="Close exploration" data-go="close">×</button></div>
-    <div class="orbitrow"><button data-go="prev" aria-label="Previous station">‹</button><h2></h2><button data-go="next" aria-label="Next station">›</button></div>
-    <div id="view"></div><nav>${['Diner','Mills','Farm','Estate','Skins'].map((n,i)=>`<button data-go="${i}">${n}</button>`).join('')}</nav>
-    <p id="brief"></p><div id="choices"></div><small>Swipe the scene to travel · Esc to leave</small>`
+  panel.innerHTML = `<div class="topline"><nav></nav><button aria-label="Close" data-go="close">×</button></div>
+    <canvas id="view" aria-label="Interactive 3D station"></canvas>
+    <section id="station"><div id="bank"></div><h2></h2><p id="brief"></p><div id="choices"></div></section>`
+  const allowed=(i,total)=>i===1 || (i===2?total>=shortage:total>=restaurant)
   const el = s=>panel.querySelector(s)
   const actions=new Map()
+  function interact(id){
+    if(id.startsWith('row')){
+      if(page!==2 || read()<shortage || w.ploughing)return
+      till(w,Number(id.slice(3)))
+      save()
+      render()
+    }else el('[data-go="'+id+'"]')?.click()
+  }
   function render() {
     const total=read()
     const dry=total>=shortage && !w.raw
@@ -34,11 +42,16 @@ export function setupWorld(read,credit,tint) {
     map.lastChild.textContent=dry?'Farm':'Explore'
     map.setAttribute('aria-label',dry?'Out of potatoes · Open farm':'Explore space')
     if (!panel.open) return
-    el('#bank').textContent = '$'+num(w.cash)+'  ·  '+num(w.stock)+' grated  ·  '+(total<shortage?'∞':num(w.raw))+' raw'
-    el('h2').textContent=names[page]
-    panel.querySelectorAll('nav button').forEach((btn,i)=>btn.classList.toggle('here',i===page))
-    const art = scene(page,w)
-    if (lastArt!==art) { el('#view').innerHTML=art; lastArt=art }
+    const wallet='$'+num(w.cash)+'  ·  '+num(w.stock)+' grated'
+    el('#bank').textContent=page===4?'Wardrobe  ·  $'+num(w.cash):total<restaurant?fmt(total)+' lifetime grated':wallet+(total>=shortage?'  ·  '+num(w.raw)+' raw':'')
+    el('h2').textContent=page===0?venues[venue%venues.length]+(venue>=6?' #'+(venue+1):''):names[page]
+    const tabs=page===4?'':['Diner','Mills','Farm','Estate'].map((name,i)=>allowed(i,total)?`<button data-go="${i}" class="${i===page?'here':''}">${name}</button>`:'').join('')
+    if(el('nav').innerHTML!==tabs)el('nav').innerHTML=tabs
+    panel.dataset.station=page
+    if(page!==4){
+      stage??=makeStage(el('#view'),interact)
+      stage.show(page,w,venue)
+    }
     const choices=el('#choices')
     actions.clear()
     function add(id,label,caption,fn,disabled=false) {
@@ -54,35 +67,44 @@ export function setupWorld(read,credit,tint) {
       b.disabled=disabled
       actions.set(id,fn)
     }
-    const buy=(id,label,cost,fn)=>add(id,label,'$'+fmt(cost),()=>purchase(w,cost,fn),w.cash<cost)
+    const buy=(id,label,cost,fn)=>add(id,label,'$'+num(cost),()=>purchase(w,cost,fn),w.cash<cost)
     let brief
     if (page===0) {
-      brief=total<10000?'Reach 10,000 grated to claim your orbital restaurant. Each serving earns $3 per potato.':
+      brief=
         !w.branches?'Gary settled for a lifetime of fries. Your first diner is on the house.':
         guests[w.served%4]+' wants '+fmt(w.frying||w.ready?w.order:portions(w))+' fries. '+fmt(w.served)+' orders served · '+w.branches+' diner'+(w.branches>1?'s':'')+'.'
-      if (!w.branches) add('open','Open the diner','Free',()=>w.branches++,total<10000)
+      if (!w.branches) add('open','Open the diner','Free',()=>w.branches++,total<restaurant)
       else {
-        add('fry',w.frying?'Frying…':w.ready?'Order ready':'Fry potatoes',w.frying?w.frying.toFixed(1)+'s':fmt(portions(w))+' grated',()=>fry(w),!!(w.ready||w.frying)||w.stock<portions(w))
-        add('serve','Serve '+guests[w.served%4],'$'+fmt(3*(w.frying||w.ready?w.order:portions(w))),()=>serve(w),!w.ready)
+        add('fry',w.frying?'Frying…':w.ready?'Order ready':'Fry potatoes',w.frying?w.frying.toFixed(1)+'s':num(portions(w))+' grated',()=>fry(w),!!(w.ready||w.frying)||w.stock<portions(w))
+        add('serve','Serve '+guests[w.served%4],'$'+num(3*(w.frying||w.ready?w.order:portions(w))),()=>serve(w),!w.ready)
         if (!w.cooks) buy('cook','Hire a fry cook',120,()=>w.cooks++)
         if (!w.servers) buy('server','Hire a server',180,()=>w.servers++)
-        if (w.branches<17) buy('branch','Add diner · 2× next order',450*2**(w.branches-1),()=>w.branches++)
+        if(w.branches>1) add('tour','Visit next restaurant',(venue+1)+' / '+w.branches,()=>venue=(venue+1)%w.branches)
+        if(w.branches<38) buy('branch','Open branch · 2× portions',450*2**(w.branches-1),()=>{venue=w.branches++})
+        if(!w.cooks&&!w.servers)brief+=' Tap the fryer, then the customer.'
         brief += (w.cooks?' Cook on duty.':'')+(w.servers?' Server on duty.':'')
       }
     } else if (page===1) {
-      brief='Fleet output '+num(millRate(w))+'/s. Choose a bay to install or upgrade its grater.'+(dry?' Supply empty. Visit Farm.':'')
+      brief='Fleet · '+num(millRate(w))+'/s. '+(total<restaurant?'Install grant-funded mills. Restaurants unlock at 1 million.':'Tap a mill to upgrade it.')+(dry?' Supply empty. Visit Farm.':'')
       w.fleet.forEach((t,i)=>{
         const id='bay'+i
-        const title='Bay '+(i+1)+' · '+(machines[t]||machines[7])+' · '+num(2*5**Math.min(t,7))+'/s'
-        if(t===8) add(id,title,'Installed',null,true)
+        const title='Bay '+(i+1)+' · '+(machines[t]||machines.at(-1))+' · '+num(2*5**Math.min(t,machines.length-1))+'/s'
+        if(t===machines.length) add(id,title,'Installed',null,true)
+        else if(t<grants.length) add(id,title,total<grants[t]?num(grants[t])+' grated':'Install',()=>w.fleet[i]++,total<grants[t])
+        else if(total<restaurant) add(id,title,'1M grated',null,true)
         else buy(id,title,300*5**t,()=>w.fleet[i]++)
       })
     } else if (page===2) {
-      brief=total<shortage?'The freighters run out at 100,000. Till a field now to stock up.':
-        (w.land?plots[w.land-1]:'Untilled')+' · '+fmt(w.raw)+' raw potatoes · +'+fmt(harvestRate(w))+'/s. Mills consume raw potatoes.'
-      if(w.land<plots.length) buy('till','Till · '+plots[w.land],w.land?500*4**(w.land-1):0,()=>w.land++)
+      const cost=plotCost(w)
+      const progress=w.furrows.toString(2).split('1').length-1
+      brief=(w.land?plots[w.land-1]:'Bare ground')+' · +'+num(harvestRate(w))+'/s. '
+      if(w.land<plots.length){
+        brief+='Drag across soil to plough six rows. Tap plants to harvest.'
+        if(w.tractors) add('plough',w.ploughing?'Tractor working':'Plough by tractor',w.ploughing?progress+'/6 rows':w.furrows?'Resume':'$'+num(cost),()=>{w.ploughing=true;w.carry=0},w.ploughing||(!w.furrows&&w.cash<cost))
+        if(!w.ploughing)add('till',plots[w.land]+' · '+progress+'/6 rows',w.furrows?'Till next row':cost?'$'+num(cost):'Till free',()=>till(w,[0,1,2,3,4,5].find(i=>!(w.furrows&(1<<i)))),!w.furrows&&w.cash<cost)
+      }
       if(w.land) {
-        add('harvest','Harvest by hand','+'+fmt(12*yieldPerPlot(w)),()=>w.raw+=12*yieldPerPlot(w))
+        add('harvest','Harvest by hand','+'+num(12*yieldPerPlot(w)),()=>w.raw=Math.min(7e15,w.raw+12*yieldPerPlot(w)))
         if(w.farmers<8) buy('farmer','Hire farmer · '+w.farmers+' working',150*(w.farmers+1),()=>w.farmers++)
         if(w.tractors<8) buy('tractor','Buy tractor · '+w.tractors+' working',2000*(w.tractors+1),()=>w.tractors++)
       }
@@ -99,38 +121,39 @@ export function setupWorld(read,credit,tint) {
     }
     el('#brief').textContent=brief
     for(const b of [...choices.children]) if(!actions.has(b.dataset.go)) b.remove()
+    let index=0
+    for(const id of actions.keys()){
+      if(choices.children[index]?.dataset.go!==id)choices.insertBefore(el('[data-go="'+id+'"]'),choices.children[index]||null)
+      index++
+    }
   }
   function visit(i) {
-    page=(i+names.length)%names.length
+    page=i===4||allowed(i,read())?i:1
+    panel.classList.toggle('wardrobe',page===4)
+    panel.setAttribute('aria-label',page===4?'Potato skins':'Explore space')
     el('#choices').replaceChildren()
-    panel.scrollTop=0
+    el('#station').scrollTop=0
     render()
     track('station',{station:names[page]})
   }
   function open(i) {
     if (!panel.open) panel.showModal()
     visit(i)
+    el('[data-go=close]').focus({preventScroll:true})
   }
-  map.onclick=()=>open(read()>=shortage&&!w.raw?2:page)
+  map.onclick=()=>open(read()>=shortage&&!w.raw?2:read()>=restaurant?0:1)
+  document.getElementById('skins').onclick=()=>open(4)
   panel.onclick=e=>{
     const id=e.target.closest('button')?.dataset.go
     if (!id) return
     if (id==='close') return panel.close()
-    if (id==='prev'||id==='next') return visit(page+(id==='next'?1:-1))
     if (/^\d$/.test(id)) return visit(Number(id))
     if (!actions.get(id)) return
     actions.get(id)()
+    if(id==='harvest')stage.harvest()
     save()
     render()
     track('station-action',{action:id})
-  }
-  el('#view').onpointerdown=e=>{startX=e.clientX;el('#view').setPointerCapture(e.pointerId)}
-  el('#view').onpointerup=e=>{
-    if(Math.abs(startX-e.clientX)>38) visit(page+Math.sign(startX-e.clientX))
-    else if(page===0 && w.branches) {
-      const box=el('#view').getBoundingClientRect()
-      el(e.clientX<box.left+box.width/2?'[data-go=fry]':'[data-go=serve]').click()
-    }
   }
   window.addEventListener('storage',e=>{
     if(e.key!==key || !e.newValue) return
@@ -140,7 +163,8 @@ export function setupWorld(read,credit,tint) {
   })
   render()
   return {
-    explore:()=>open(0),
+    explore:()=>map.click(),
+    draw(t){if(page!==4)stage?.draw(t)},
     get open(){return panel.open},
     collect(n) {
       const amount=produce(w,read(),n)

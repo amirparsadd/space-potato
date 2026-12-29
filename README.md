@@ -35,9 +35,11 @@ The total is best effort. It starts when connected, with no backfill of earlier 
 
 ## Beyond the trial
 
-Tap **Explore** or swipe horizontally across the orbit view. Swipe the illustrated scene to change stations. At 10,000, claim the free diner. Tap the fryer, wait for the plate, then tap the alien. Cooks and servers automate these steps. Branches combine their orders into larger batches. Diner cash buys staff, mill upgrades, skins, homes and cars.
+Tap **Explore** or swipe horizontally across the orbit view. Install mills in four bays with grants starting at 10,000. The first five machine tiers unlock at 10,000, 30,000, 80,000, 200,000 and 500,000. Skins have their own button beside Auto-rotate.
 
-Four independent mills produce grated stock. At 100,000, each new grated potato consumes one raw potato. The first Earth plot and hand harvests are free. More land multiplies harvests, and farmers and tractors work continuously. The last chapter opens at 10 billion.
+At one million, open Lunar Grill. Tap the 3D fryer, wait for the plate, then tap the customer. Hire a cook and server to automate orders. Up to 38 branches share one kitchen queue and double order sizes with each expansion. There are six venue themes. Spend the proceeds on real estate, cars, machines and staff.
+
+At 100 million, mills and hand grating start consuming raw potatoes. Drag across all six rows on Earth to till a field. The first field is free. Expansions charge once on the first row. Harvest by tapping plants or hire farmers. Tractors harvest automatically and can plough an expansion on demand. The 16 land and machine tiers support the story through five quadrillion. Saves from the earlier release retain purchased assets. Diners and farms resume at their new story thresholds.
 
 On first load, existing lifetime totals also seed diner stock. Selling stock does not reduce story progress or starch. The world saves to spudnik.orbit in local storage. Automation runs while the game is visible, including when exploring other stations. Use one active tab per save. The optional worldwide counter targets the original grater and does not support large mill batches.
 

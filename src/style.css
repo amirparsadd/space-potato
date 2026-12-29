@@ -343,32 +343,72 @@ main:not(.grating) #global { display: none }
 #map { background:#080e1bbb; padding:0 16px 0 10px; font-size:13px; letter-spacing:.06em; gap:7px }
 #map img { width:32px; height:auto }
 #map.empty { border-color:var(--gold); color:var(--gold) }
+#skins { font-weight:650; color:var(--gold); padding:0 10px }
 #world {
-  width:min(440px,96vw); max-width:96vw; max-height:94dvh; padding:18px;
-  background:#0b1020; color:inherit; border:1px solid #ffffff38; border-radius:24px;
-  scrollbar-width:thin; overscroll-behavior:contain
+  margin:0; width:100vw; max-width:none; height:100dvh; max-height:none;
+  padding:0; border:0; color:inherit; background:#060b17 url('/orbit.webp') center/cover;
+  overflow:hidden; --gap:clamp(14px,3vw,48px)
 }
-#world::backdrop { background:#020510ba; backdrop-filter:blur(8px) }
-#world .orbitrow,#world nav { display:flex; align-items:center; justify-content:space-between; gap:4px }
-#bank { font:500 clamp(10px,2.95vw,13px) 'IBM Plex Mono',monospace; color:var(--gold) }
-#world .orbitrow button { width:36px; height:36px; font-size:24px; flex:none }
-#world h2 { font-size:26px; margin:10px 0; letter-spacing:-1px }
-#view { overflow:hidden; background:url('/orbit.webp') center/cover; border-radius:16px; touch-action:pan-y; cursor:grab }
-#view svg { display:block; stroke:none; width:100%; height:auto; max-height:24dvh }
-#world nav { margin-top:12px }
-#world nav button { flex:1; font-size:13px; height:36px; background:none; border:none }
-#world nav .here { background:var(--gold); color:#141221 }
-#brief { font-size:14px; line-height:1.4; margin:14px 0; color:#d5ddf1 }
-#choices button { width:100%; border:0; border-top:1px solid #ffffff1f; border-radius:0; justify-content:space-between; padding:0 5px; font-size:14px; gap:4px; text-align:left }
+#world[open] { display:grid; grid-template-columns:1fr clamp(320px,32vw,440px); align-items:center; padding-right:var(--gap) }
+.topline { position:absolute; inset:max(env(safe-area-inset-top),18px) var(--gap) auto; z-index:2; display:flex; align-items:center; justify-content:space-between }
+#world nav { display:flex; background:#090e1dd9; border-radius:28px; padding:4px; backdrop-filter:blur(16px); border:1px solid #ffffff2a }
+#world nav button { height:37px; border:none; font-weight:650; padding:0 17px; background:none }
+#world nav .here { background:var(--gold); color:#201609 }
+#world [data-go=close] { background:#090e1dcc; width:44px; height:44px; font-size:26px }
+#view { width:100%; height:100%; min-width:0; min-height:0; touch-action:none; cursor:grab; display:block }
+#view:active { cursor:grabbing }
+#station { padding:24px; background:#0b1121f5; border:1px solid #ffffff28; border-radius:26px; max-height:calc(100dvh - 154px); overflow:auto; scrollbar-width:thin }
+#bank { font:500 12px 'IBM Plex Mono',monospace; color:var(--gold); text-transform:uppercase }
+#world h2 { font-size:clamp(26px,3.2vw,40px); margin:12px 0 6px; letter-spacing:-.05em; line-height:1 }
+#brief { font-size:15px; line-height:1.45; margin:10px 0 18px; color:#d5ddf1 }
+#choices { display:grid; gap:6px }
+#choices button { width:100%; border:1px solid #ffffff18; background:#ffffff0b; border-radius:13px; justify-content:space-between; padding:0 13px; font-size:14px; gap:5px; text-align:left }
+#choices button:hover:enabled { background:#ffffff20 }
 #choices b { color:var(--gold); white-space:nowrap }
+#choices button:disabled { cursor:default; color:#acb2c1; background:transparent }
 #choices button:disabled b { color:#98a5be }
-#choices button:disabled { cursor:default; background:none }
-#world small { display:block; text-align:center; font-size:12px; color:#aab8cf; margin:14px 0 2px }
-@media(max-width:480px),(max-height:500px){
-  #map { font-size:11px; padding:0 9px; gap:4px; height:40px }
-  #map img { width:24px }
-  #world { padding:12px }
-  #choices button { font-size:13px; height:42px }
-  #world nav button { font-size:12px }
+#choices :is([data-go=open],[data-go=fry],[data-go=serve],[data-go=till]):enabled { background:var(--gold); color:#1e150a; font-weight:bold }
+#choices :enabled:is([data-go=open],[data-go=fry],[data-go=serve],[data-go=till]) b {color:inherit}
+#world.wardrobe[open] { display:block; margin:auto; width:min(94vw,390px); height:auto; border-radius:26px; padding:0; background:none }
+#world.wardrobe::backdrop { background:#02051099; backdrop-filter:blur(8px) }
+.wardrobe #view,.wardrobe nav {display:none}
+.wardrobe .topline { justify-content:flex-end; inset:12px 12px auto }
+.wardrobe #station { max-height:90dvh }
+.wardrobe #choices span::before { content:''; display:inline-block; width:18px; height:18px; border-radius:70% 40%; margin-right:12px; vertical-align:middle; background:radial-gradient(at 25% 20%,#fff9,transparent 58%),var(--swatch,#d38b46) }
+[data-go=s1]{--swatch:#bd68d4} [data-go=s2]{--swatch:#57d998} [data-go=s3]{--swatch:#ffc41e} [data-go=s4]{--swatch:#5084ed}
+@media(max-aspect-ratio: 1/1){
+  #world[open] { grid-template-columns:100%; grid-template-rows:minmax(0,1fr) auto; padding:0 }
+  #station { max-height:46dvh; padding:17px 18px max(16px,env(safe-area-inset-bottom)); border-radius:24px 24px 0 0 }
+  #world h2 { margin:7px 0 4px }
+  #brief { font-size:13px; margin:5px 0 10px }
+  #choices button { height:42px; font-size:13px }
+  #world nav button { padding:0 10px; font-size:13px }
+  #world .topline { top:10px }
+  #view { padding-top:0 }
+  #bank { font-size:11px }
 }
-@media(max-width:355px){ #map img { display:none } header { gap:5px } }
+@media(max-height:520px) and (orientation:landscape){
+  #world[open]{grid-template-columns:1fr 290px}
+  #station { max-height:calc(100dvh - 92px); padding:15px; margin-top:52px }
+  #choices button { height:39px; font-size:12px }
+  .topline { top:8px }
+}
+#world.wardrobe nav {display:none}
+#world.wardrobe .topline {justify-content:flex-end}
+#world[data-station="2"],#world[data-station="3"] {background:#0b1121}
+@media(min-aspect-ratio: 1/1){
+  #world[data-station="2"] {padding-right:0}
+  #world[data-station="2"] #station {border:none;background:none}
+}
+@media(max-width:370px){
+  #spin { padding:0 10px;gap:7px }
+  #skins {padding:0 5px}
+  #world nav button {padding:0 8px}
+}
+#world.wardrobe[open] {position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;height:fit-content}
+#world.wardrobe #station {border-radius:24px}
+@media(max-height:700px) and (orientation:portrait){
+  #station {max-height:49dvh;padding:12px}
+  #choices button {height:38px}
+  #world h2 {font-size:23px}
+}

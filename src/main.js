@@ -274,7 +274,8 @@ async function start() {
     visibleZoom += (zoom-visibleZoom)*rate
     potato.scale.setScalar(size*visibleZoom)
     potato.quaternion.slerp(target,rate)
-    renderer.render(scene,camera)
+    if (world.open) world.draw(now/1000)
+    else renderer.render(scene,camera)
     requestAnimationFrame(frame)
   }
   get('status').hidden = true
