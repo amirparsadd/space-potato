@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#03040a">
+  <meta name="description" content="An interactive 3D potato floating above Earth. Give it a spin.">
+  <link rel="icon" href="./mark.svg">
+  <link rel="preload" href="./orbit.webp" as="image">
+  <title>Spudnik — Space Potato</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <main>
+    <canvas id="space" tabindex="0" aria-label="3D potato. Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. Press Home to reset."></canvas>
+    <div id="status" role="status">Loading potato…</div>
+    <header>
+      <div class="brand"><img src="./mark.svg" width="50" height="44" alt="">Spudnik</div>
+      <div class="utilities">
+        <button id="grate" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24"><path d="M7.5 6V4a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v2M6 6h12l2 15H4L6 6Zm3.3 4h.3m4.8 0h.3m-6 3.5H9m2.9 0h.2m2.9 0h.3M8 17h.3m3.6 0h.2m3.6 0h.3"/></svg>
+          <span>Grate<span class="long"> potato</span></span>
+        </button>
+        <button id="sound" aria-pressed="false" aria-label="Ambient sound">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span id="sound-text">Sound off</span>
+        </button>
+        <button id="full" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </div>
+    </header>
+    <footer>
+      <div class="caption">
+        <div class="label"><span class="dot"></span><span id="label">In orbit</span></div>
+        <h1>Space Potato</h1>
+        <div class="guide">
+          <span><svg viewBox="0 0 24 24"><path d="M9 10l3 3-3 3m3-3C1 13 1 4 12 4c12 0 13 12 4 14M12 4V1m0 16v5"/></svg>Drag to rotate</span>
+          <b></b>
+          <span class="wheel"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 7v4"/></svg>Scroll to zoom</span>
+          <span class="pinch"><svg viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/></svg>Pinch to zoom</span>
+        </div>
+        <div class="rub-guide"><svg viewBox="0 0 24 24"><path d="M2 12h20m-5-5 5 5-5 5M7 7l-5 5 5 5"/></svg>Drag back and forth to grate</div>
+      </div>
+      <button id="fresh"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4v6h6"/></svg>Fresh potato</button>
+      <div class="controls">
+        <button id="spin" role="switch" aria-checked="true">Auto-rotate<span></span></button>
+        <div class="divider"></div>
+        <button id="reset" title="Reset view" aria-label="Reset view">
+          <svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4v6h6"/></svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
