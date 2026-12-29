@@ -16,12 +16,17 @@
     <canvas id="space" tabindex="0" aria-label="3D potato. Drag or use arrow keys to rotate. Scroll, pinch or use plus and minus to zoom. Press Home to reset."></canvas>
     <div id="status" role="status">Loading potato…</div>
     <header>
-      <button class="brand" id="map" aria-label="Explore space" aria-haspopup="dialog"><img src="./mark.svg" width="50" height="44" alt="">Explore</button>
-      <div class="utilities">
+      <div class="destinations">
+        <button id="map" aria-label="Explore space" aria-haspopup="dialog" aria-controls="world">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16.5 7.5-2.9 6.1-6.1 2.9 2.9-6.1Z" fill="currentColor"/></svg>
+          Explore
+        </button>
         <button id="grate" aria-pressed="false" disabled>
           <svg viewBox="0 0 24 24"><path d="M7.5 6V4a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v2M6 6h12l2 15H4L6 6Zm3.3 4h.3m4.8 0h.3m-6 3.5H9m2.9 0h.2m2.9 0h.3M8 17h.3m3.6 0h.2m3.6 0h.3"/></svg>
           <span>Grate<span class="long"> potato</span></span>
         </button>
+      </div>
+      <div class="utilities">
         <button id="sound" aria-pressed="false" aria-label="Ambient sound">
           <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
           <span id="sound-text">Sound off</span>

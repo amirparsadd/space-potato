@@ -39,8 +39,7 @@ export function setupWorld(read,credit,tint) {
     const total=read()
     const dry=total>=shortage && !w.raw
     map.classList.toggle('empty',dry)
-    map.lastChild.textContent=dry?'Farm':'Explore'
-    map.setAttribute('aria-label',dry?'Out of potatoes · Open farm':'Explore space')
+    map.setAttribute('aria-label',dry?'Explore space · Open farm':'Explore space')
     if (!panel.open) return
     const wallet='$'+num(w.cash)+'  ·  '+num(w.stock)+' grated'
     el('#bank').textContent=page===4?'Wardrobe  ·  $'+num(w.cash):total<restaurant?fmt(total)+' lifetime grated':wallet+(total>=shortage?'  ·  '+num(w.raw)+' raw':'')

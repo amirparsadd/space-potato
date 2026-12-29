@@ -36,19 +36,11 @@ header, footer {
 }
 header { top: max(4.5vh, env(safe-area-inset-top)) }
 footer { bottom: max(6.5vh, env(safe-area-inset-bottom)); align-items: flex-end }
-.brand, .utilities, button, .guide, .guide span, .controls, .label, .wave {
+.destinations, .utilities, button, .guide, .guide span, .controls, .label, .wave {
   display: flex;
   align-items: center;
 }
-.brand {
-  text-transform: uppercase;
-  letter-spacing: .16em;
-  font-size: 19px;
-  font-weight: 700;
-  gap: 12px;
-}
-.brand img { margin-left: -3px }
-.utilities { gap: 12px }
+.destinations, .utilities { gap: 12px }
 button, .controls {
   -webkit-tap-highlight-color: transparent;
   color: inherit;
@@ -119,9 +111,7 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
 }
 @media (max-width: 700px) and (orientation:portrait) {
   header { top: max(24px, env(safe-area-inset-top)) }
-  .brand { gap: 7px; font-size: 14px; letter-spacing: .13em }
-  .brand img { width: 37px; height: auto }
-  .utilities { gap: 8px }
+  .destinations, .utilities { gap: 8px }
   #sound, #full { width: 42px; height: 42px }
   #sound-text { display: none }
   footer { flex-direction: column; align-items: center; gap: 26px; bottom: max(5vh, env(safe-area-inset-bottom)) }
@@ -136,8 +126,6 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
   footer { bottom: 18px }
   h1 { font-size: 32px; margin: 5px 0 }
   .guide, .label { font-size: 11px; gap: 8px }
-  .brand { font-size: 15px }
-  .brand img { width: 38px }
   .controls { height: 48px }
 }
 @media(prefers-reduced-motion: reduce) {
@@ -163,12 +151,8 @@ h1 { font-weight: 500; font-size: clamp(48px, 5vw, 94px); letter-spacing: -.062e
 @media (max-width:395px) {
   :root { --pad: 16px }
   header { gap: 5px }
-  .utilities { gap: 5px }
-  .brand { letter-spacing: .09em; font-size: 13px; gap: 4px }
+  .destinations, .utilities { gap: 5px }
   #grate { padding: 0 10px }
-}
-@media (max-width:355px) {
-  .brand { font-size: 0 }
 }
 .grating .caption { text-shadow: 0 2px 6px #000, 0 0 20px #000 }
 .grating::after {
@@ -179,7 +163,7 @@ footer { z-index: 2 }
 @media (max-height: 540px) and (orientation:landscape) {
   .grating .rub-guide { font-size: 11px }
   header { gap: 6px }
-  .utilities { gap: 6px }
+  .destinations, .utilities { gap: 6px }
 }
 
 #global { color: #fffaf3; letter-spacing: .09em }
@@ -340,9 +324,22 @@ main:not(.grating) #global { display: none }
   .gear button { padding:0 6px }
 }
 
-#map { background:#080e1bbb; padding:0 16px 0 10px; font-size:13px; letter-spacing:.06em; gap:7px }
-#map img { width:32px; height:auto }
-#map.empty { border-color:var(--gold); color:var(--gold) }
+#map {
+  padding:0 18px; gap:8px; color:#071929; background:#a6e5ff;
+  border-color:transparent; font-weight:700; white-space:nowrap
+}
+#map.empty { box-shadow:0 0 0 2px var(--gold) }
+@media(hover:hover) { #map:hover { background:#cff2ff } }
+@media(max-width:700px), (max-height:540px) {
+  #map { font-size:13px; padding:0 12px; gap:5px }
+  #map svg { width:18px }
+  #map, #grate, #sound, #full { height:44px }
+  #sound, #full { width:44px }
+  #sound-text { display:none }
+}
+@media(max-width:355px) {
+  #map, #grate { padding:0 8px }
+}
 #skins { font-weight:650; color:var(--gold); padding:0 10px }
 #world {
   margin:0; width:100vw; max-width:none; height:100dvh; max-height:none;
